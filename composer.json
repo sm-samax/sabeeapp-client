@@ -1,0 +1,14 @@
+{
+    "name": "samax/sabeeapp-api-client",
+    "description": "General use case PHP client for Sabeeapp API",
+    "type": "library",
+    "license": "MIT",
+    "version": "0.0.1",
+    "autoload": {
+        "psr-4": {
+            "SabeeappClient\\": "src/"
+        }
+    },
+    "minimum-stability": "dev",
+    "require": {}
+}
