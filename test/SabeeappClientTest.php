@@ -24,6 +24,7 @@ class SabeeappClientTest extends TestCase
 
         $this->assertTrue($sabeeappResponse->getSuccess());
         $this->assertNotEmpty($sabeeappResponse->getData());
+        $this->assertEquals(200, $sabeeappResponse->getStatusCode());
     }
 
     public function test_hotel_inventory_with_hotel_id_ok() {
@@ -32,6 +33,7 @@ class SabeeappClientTest extends TestCase
 
         $this->assertTrue($sabeeappResponse->getSuccess());
         $this->assertNotEmpty($sabeeappResponse->getData());
+        $this->assertEquals(200, $sabeeappResponse->getStatusCode());
     }
 
     public function test_hotel_inventory_not_ok() {
@@ -40,5 +42,17 @@ class SabeeappClientTest extends TestCase
 
         $this->assertFalse($sabeeappResponse->getSuccess());
         $this->assertNotEmpty($sabeeappResponse->getErrors());
+        // unauthorized
+        $this->assertEquals(401, $sabeeappResponse->getStatusCode());
+    }
+
+    public function test_hotel_inventory_with_hotel_id_not_ok() {
+        $client = new SabeeappClient($this->apiKey);
+        $sabeeappResponse = $client->getHotelInventory((int)$_ENV['INVALID_HOTEL_ID']);
+
+        $this->assertFalse($sabeeappResponse->getSuccess());
+        $this->assertNotEmpty($sabeeappResponse->getErrors());
+        // syntax was ok, but the request was bad
+        $this->assertEquals(422, $sabeeappResponse->getStatusCode());
     }
 }
