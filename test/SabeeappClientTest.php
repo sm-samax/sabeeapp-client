@@ -81,4 +81,22 @@ class SabeeappClientTest extends TestCase
         $this->assertNotEmpty($sabeeappResponse->getErrors());
         $this->assertEquals(422, $sabeeappResponse->getStatusCode());
     }
+
+    public function test_rateplan_list_ok() {
+        $client = new SabeeappClient($this->apiKey);
+        $sabeeappResponse = $client->getRateplanList((int)$_ENV['HOTEL_ID']);
+
+        $this->assertTrue($sabeeappResponse->getSuccess());
+        $this->assertNotEmpty($sabeeappResponse->getData());
+        $this->assertEquals(200, $sabeeappResponse->getStatusCode());
+    }
+
+    public function test_rateplan_list_not_ok() {
+        $client = new SabeeappClient($this->apiKey);
+        $sabeeappResponse = $client->getRateplanList((int)$_ENV['INVALID_HOTEL_ID']);
+
+        $this->assertFalse($sabeeappResponse->getSuccess());
+        $this->assertNotEmpty($sabeeappResponse->getErrors());
+        $this->assertEquals(422, $sabeeappResponse->getStatusCode());
+    }
 }
