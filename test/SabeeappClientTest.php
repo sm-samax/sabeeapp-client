@@ -63,4 +63,22 @@ class SabeeappClientTest extends TestCase
         // hotel_id must be a positive integer
         $sabeeappResponse = $client->getHotelInventory(-1);
     }
+
+    public function test_room_type_list_ok() {
+        $client = new SabeeappClient($this->apiKey);
+        $sabeeappResponse = $client->getRoomTypeList((int)$_ENV['HOTEL_ID']);
+
+        $this->assertTrue($sabeeappResponse->getSuccess());
+        $this->assertNotEmpty($sabeeappResponse->getData());
+        $this->assertEquals(200, $sabeeappResponse->getStatusCode());
+    }
+
+    public function test_room_type_list_not_ok() {
+        $client = new SabeeappClient($this->apiKey);
+        $sabeeappResponse = $client->getRoomTypeList((int)$_ENV['INVALID_HOTEL_ID']);
+
+        $this->assertFalse($sabeeappResponse->getSuccess());
+        $this->assertNotEmpty($sabeeappResponse->getErrors());
+        $this->assertEquals(422, $sabeeappResponse->getStatusCode());
+    }
 }

@@ -3,9 +3,9 @@
 namespace SabeeappClient;
 
 use GuzzleHttp\Client;
-use GuzzleHttp\Psr7\Reqest;
 use Psr\Http\Client\ClientInterface;
 use SabeeappClient\Request\HotelInventoryRequest;
+use SabeeappClient\Request\RoomTypeListRequest;
 use SabeeappClient\Response\SabeeappResponse;
 
 class SabeeappClient
@@ -27,6 +27,14 @@ class SabeeappClient
     public function getHotelInventory(int $hotel_id = null): SabeeappResponse
     {
         $request = new HotelInventoryRequest($this->api_key, $hotel_id);
+
+        $response = $this->http->sendRequest($request);
+
+        return new SabeeappResponse($response);
+    }
+
+    public function getRoomTypeList(int $hotel_id): SabeeappResponse {
+        $request = new RoomTypeListRequest($this->api_key, $hotel_id);
 
         $response = $this->http->sendRequest($request);
 
