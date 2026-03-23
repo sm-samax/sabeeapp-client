@@ -3,9 +3,9 @@
 namespace SabeeappClient;
 
 use GuzzleHttp\Client;
-use GuzzleHttp\Psr7\Request;
-use GuzzleHttp\Psr7\Uri;
+use GuzzleHttp\Psr7\Reqest;
 use Psr\Http\Client\ClientInterface;
+use SabeeappClient\Request\HotelInventoryRequest;
 use SabeeappClient\Response\SabeeappResponse;
 
 class SabeeappClient
@@ -13,7 +13,7 @@ class SabeeappClient
 
     public const string API_URL = 'https://api.sabeeapp.com/connect';
 
-    private const string API_VERSION = '1';
+    public const string API_VERSION = '1';
     private string $api_key;
 
     private ClientInterface $http;
@@ -26,16 +26,7 @@ class SabeeappClient
 
     public function getHotelInventory(int $hotel_id = null): SabeeappResponse
     {
-        $uri = new Uri(self::API_URL . '/hotel/inventory');
-        if (!is_null($hotel_id)) {
-            $uri = $uri->withQuery('hotel_id=' . $hotel_id);
-        }
-
-        $request = new Request('GET', $uri, [
-            'Api_Key'     => $this->api_key,
-            'Api_Version' => self::API_VERSION,
-            'Accept'      => 'application/json'
-        ]);
+        $request = new HotelInventoryRequest($this->api_key, $hotel_id);
 
         $response = $this->http->sendRequest($request);
 

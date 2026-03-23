@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<phpunit
+        colors="true"
+        stopOnFailure="true"
+>
+    <testsuites>
+        <testsuite name="Sabeeapp API Client library tests">
+            <directory>test</directory>
+        </testsuite>
+    </testsuites>
+</phpunit>

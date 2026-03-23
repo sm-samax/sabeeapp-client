@@ -4,6 +4,7 @@ namespace SabeeappClient;
 
 use Dotenv\Dotenv;
 use PHPUnit\Framework\TestCase;
+use SabeeappClient\Exception\SabeeappRequestException;
 
 class SabeeappClientTest extends TestCase
 {
@@ -54,5 +55,12 @@ class SabeeappClientTest extends TestCase
         $this->assertNotEmpty($sabeeappResponse->getErrors());
         // syntax was ok, but the request was bad
         $this->assertEquals(422, $sabeeappResponse->getStatusCode());
+    }
+
+    public function test_hotel_inventory_with_hotel_id_negative_number() {
+        $this->expectException(SabeeappRequestException::class);
+        $client = new SabeeappClient($this->apiKey);
+        // hotel_id must be a positive integer
+        $sabeeappResponse = $client->getHotelInventory(-1);
     }
 }
