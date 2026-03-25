@@ -2,9 +2,11 @@
 
 namespace SabeeappClient;
 
+use DateTimeInterface;
 use GuzzleHttp\Client;
 use Psr\Http\Client\ClientInterface;
-use SabeeappClient\Request\Body\BookingAvailabilityRequestBody;
+use SabeeappClient\Exception\SabeeappRequestException;
+use SabeeappClient\Factory\BookingAvailabilityRequestBodyFactory;
 use SabeeappClient\Request\BookingAvailabilityRequest;
 use SabeeappClient\Request\HotelInventoryRequest;
 use SabeeappClient\Request\RateplanListRequest;
@@ -20,6 +22,8 @@ class SabeeappClient
     private string $api_key;
 
     private ClientInterface $http;
+
+    private BookingAvailabilityRequestBodyFactory $bookingAvailabilityRequestBodyFactory;
 
     public function __construct(string $api_key, ClientInterface $http = null)
     {
@@ -52,7 +56,39 @@ class SabeeappClient
         return new SabeeappResponse($response);
     }
 
-    public function getBookingAvailability(BookingAvailabilityRequestBody $bookingAvailabilityRequestBody): SabeeappResponse {
+    /**
+     * @param int $hotel_id Sabeeapp hotel id (can be found in the hotel inventory response)
+     * @param int $room_type_id Sabeeapp room_type_id (can be found in the room type list response)
+     * @param string|int|DateTimeInterface|null $start_date if not set, today is used
+     * @param string|int|DateTimeInterface|null $end_date if not set, tomorrow is used
+     * @param int $adults number of adults to check. If not set, 1 is used
+     * @param array $children_ages array of integers [0, N). If not set, empty array is used
+     * @return SabeeappResponse
+     * @desc getBookingAvailability
+     * @throws \Psr\Http\Client\ClientExceptionInterface in case of network error or custom client error
+     * @throws SabeeappRequestException parameters were incorrect
+     * @author samu <samuel.meszaros@sabeeapp.com> 2026-Mar-25
+     */
+    // @formatter:off
+    public function getBookingAvailability(
+        int $hotel_id,
+        int $room_type_id,
+        string|int|DateTimeInterface $start_date = null,
+        string|int|DateTimeInterface $end_date = null,
+        int $adults = 1,
+        array $children_ages = []): SabeeappResponse {
+
+        $this->bookingAvailabilityRequestBodyFactory ??= new BookingAvailabilityRequestBodyFactory();
+
+        $bookingAvailabilityRequestBody = $this->bookingAvailabilityRequestBodyFactory->build(
+            $hotel_id,
+            $room_type_id,
+            $start_date ?? date('Y-m-d'),
+            $end_date ?? date('Y-m-d', strtotime('tomorrow')),
+            $adults,
+            $children_ages);
+    // @formatter:on
+
         $request = new BookingAvailabilityRequest($this->api_key, $bookingAvailabilityRequestBody);
 
         $response = $this->http->sendRequest($request);

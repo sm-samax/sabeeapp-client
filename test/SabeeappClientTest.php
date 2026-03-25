@@ -103,14 +103,7 @@ class SabeeappClientTest extends TestCase
 
     public function test_booking_availability_ok() {
         $client = new SabeeappClient($this->apiKey);
-        $bookingAvailabilityRequestBodyFactory = new BookingAvailabilityRequestBodyFactory();
-        $bookingAvailabilityRequestBody = $bookingAvailabilityRequestBodyFactory->build(
-            (int)$_ENV['HOTEL_ID'],
-            (int)$_ENV['ROOM_ID'],
-            '2026-03-24',
-            '2026-03-25'
-        );
-        $sabeeappResponse = $client->getBookingAvailability($bookingAvailabilityRequestBody);
+        $sabeeappResponse = $client->getBookingAvailability((int)$_ENV['HOTEL_ID'], (int)$_ENV['ROOM_ID']);
 
         $this->assertTrue($sabeeappResponse->getSuccess());
         $this->assertNotEmpty($sabeeappResponse->getData());
