@@ -5,6 +5,7 @@ namespace SabeeappClient;
 use Dotenv\Dotenv;
 use PHPUnit\Framework\TestCase;
 use SabeeappClient\Exception\SabeeappRequestException;
+use SabeeappClient\Factory\BookingAvailabilityRequestBodyFactory;
 
 class SabeeappClientTest extends TestCase
 {
@@ -98,5 +99,21 @@ class SabeeappClientTest extends TestCase
         $this->assertFalse($sabeeappResponse->getSuccess());
         $this->assertNotEmpty($sabeeappResponse->getErrors());
         $this->assertEquals(422, $sabeeappResponse->getStatusCode());
+    }
+
+    public function test_booking_availability_ok() {
+        $client = new SabeeappClient($this->apiKey);
+        $bookingAvailabilityRequestBodyFactory = new BookingAvailabilityRequestBodyFactory();
+        $bookingAvailabilityRequestBody = $bookingAvailabilityRequestBodyFactory->build(
+            (int)$_ENV['HOTEL_ID'],
+            (int)$_ENV['ROOM_ID'],
+            '2026-03-24',
+            '2026-03-25'
+        );
+        $sabeeappResponse = $client->getBookingAvailability($bookingAvailabilityRequestBody);
+
+        $this->assertTrue($sabeeappResponse->getSuccess());
+        $this->assertNotEmpty($sabeeappResponse->getData());
+        $this->assertEquals(200, $sabeeappResponse->getStatusCode());
     }
 }

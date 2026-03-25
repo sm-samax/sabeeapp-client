@@ -4,6 +4,8 @@ namespace SabeeappClient;
 
 use GuzzleHttp\Client;
 use Psr\Http\Client\ClientInterface;
+use SabeeappClient\Request\Body\BookingAvailabilityRequestBody;
+use SabeeappClient\Request\BookingAvailabilityRequest;
 use SabeeappClient\Request\HotelInventoryRequest;
 use SabeeappClient\Request\RateplanListRequest;
 use SabeeappClient\Request\RoomTypeListRequest;
@@ -44,6 +46,14 @@ class SabeeappClient
 
     public function getRateplanList(int $hotel_id): SabeeappResponse {
         $request = new RateplanListRequest($this->api_key, $hotel_id);
+
+        $response = $this->http->sendRequest($request);
+
+        return new SabeeappResponse($response);
+    }
+
+    public function getBookingAvailability(BookingAvailabilityRequestBody $bookingAvailabilityRequestBody): SabeeappResponse {
+        $request = new BookingAvailabilityRequest($this->api_key, $bookingAvailabilityRequestBody);
 
         $response = $this->http->sendRequest($request);
 
