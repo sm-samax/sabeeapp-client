@@ -8,10 +8,10 @@ use SabeeappClient\Exception\SabeeappRequestException;
 abstract class AbstractRequest extends Request
 {
     /**
-     * @param mixed|null $parameters
+     * @param mixed $parameters
      * @return void
      * @desc validateRequest
      * @throws SabeeappRequestException
      */
-    protected abstract function validateRequest(mixed $parameters = null) : void;
+    protected abstract function validateRequest(...$parameters) : void;
 }

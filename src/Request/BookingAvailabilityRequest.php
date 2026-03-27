@@ -28,9 +28,9 @@ class BookingAvailabilityRequest extends AbstractRequest
         ], $body);
     }
 
-    protected function validateRequest(mixed $parameters = null): void
+    protected function validateRequest(... $parameters): void
     {
-        $body = $parameters;
+        $body = $parameters[0];
 
         if(!json_validate($body)) {
             throw new SabeeappRequestException('Invalid JSON body.');

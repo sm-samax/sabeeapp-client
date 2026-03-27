@@ -23,9 +23,9 @@ class RateplanListRequest extends AbstractRequest
         ]);
     }
 
-    protected function validateRequest(mixed $parameters = null): void
+    protected function validateRequest(...$parameters): void
     {
-        $hotel_id = $parameters;
+        $hotel_id = $parameters[0];
 
         if($hotel_id < 1) {
             throw new SabeeappRequestException('$hotel_id must be a positive integer.');
