@@ -5,8 +5,10 @@ namespace SabeeappClient;
 use DateTimeInterface;
 use GuzzleHttp\Client;
 use Psr\Http\Client\ClientInterface;
+use SabeeappClient\Enum\ExtendedListOptions;
 use SabeeappClient\Exception\SabeeappRequestException;
 use SabeeappClient\Factory\BookingAvailabilityRequestBodyFactory;
+use SabeeappClient\Factory\BookingListRequestFactory;
 use SabeeappClient\Request\BookingAvailabilityRequest;
 use SabeeappClient\Request\HotelInventoryRequest;
 use SabeeappClient\Request\RateplanListRequest;
@@ -15,15 +17,10 @@ use SabeeappClient\Response\SabeeappResponse;
 
 class SabeeappClient
 {
-
-    public const string API_URL = 'https://api.sabeeapp.com/connect';
-
-    public const string API_VERSION = '1';
     private string $api_key;
-
     private ClientInterface $http;
-
     private BookingAvailabilityRequestBodyFactory $bookingAvailabilityRequestBodyFactory;
+    private BookingListRequestFactory $bookingListRequestFactory;
 
     public function __construct(string $api_key, ClientInterface $http = null)
     {
@@ -40,7 +37,8 @@ class SabeeappClient
         return new SabeeappResponse($response);
     }
 
-    public function getRoomTypeList(int $hotel_id): SabeeappResponse {
+    public function getRoomTypeList(int $hotel_id): SabeeappResponse
+    {
         $request = new RoomTypeListRequest($this->api_key, $hotel_id);
 
         $response = $this->http->sendRequest($request);
@@ -48,7 +46,8 @@ class SabeeappClient
         return new SabeeappResponse($response);
     }
 
-    public function getRateplanList(int $hotel_id): SabeeappResponse {
+    public function getRateplanList(int $hotel_id): SabeeappResponse
+    {
         $request = new RateplanListRequest($this->api_key, $hotel_id);
 
         $response = $this->http->sendRequest($request);
@@ -90,6 +89,40 @@ class SabeeappClient
     // @formatter:on
 
         $request = new BookingAvailabilityRequest($this->api_key, $bookingAvailabilityRequestBody);
+
+        $response = $this->http->sendRequest($request);
+
+        return new SabeeappResponse($response);
+    }
+
+    // @formatter:off
+    public function getBookingList(int $hotel_id,
+        string|int|DateTimeInterface $start_date = null,
+        string|int|DateTimeInterface $end_date = null,
+        ExtendedListOptions $extendedListOption = ExtendedListOptions::REQUEST_CONTAINS_ARRIVAL_DATE,
+        bool $withServices = false,
+        bool $withGuestDetails = false,
+        bool $withAllStatus = false,
+        int $page = null,
+        int $limit = Constants::BOOKING_LIST_PAGE_LIMIT): SabeeappResponse
+    // @formatter:on
+    {
+        $this->bookingListRequestFactory ??= new BookingListRequestFactory();
+
+        // @formatter:off
+        $request = $this->bookingListRequestFactory->build(
+            $this->api_key,
+            $hotel_id,
+            $start_date,
+            $end_date,
+            $extendedListOption,
+            $withServices ? 1 : 0,
+            $withGuestDetails ? 1 : 0,
+            $withAllStatus ? 1 : 0,
+            $page ?? 1,
+            $limit
+        );
+        // @formatter:on
 
         $response = $this->http->sendRequest($request);
 

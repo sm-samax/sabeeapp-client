@@ -5,8 +5,8 @@ namespace SabeeappClient\Request;
 
 use GuzzleHttp\Psr7\Request;
 use GuzzleHttp\Psr7\Uri;
+use SabeeappClient\Constants;
 use SabeeappClient\Exception\SabeeappRequestException;
-use SabeeappClient\SabeeappClient;
 
 class HotelInventoryRequest extends AbstractRequest
 {
@@ -14,7 +14,7 @@ class HotelInventoryRequest extends AbstractRequest
     {
         $this->validateRequest($hotel_id);
 
-        $uri = new Uri(SabeeappClient::API_URL . '/hotel/inventory');
+        $uri = new Uri(Constants::API_URL . '/hotel/inventory');
 
         if (!is_null($hotel_id)) {
             $uri = $uri->withQuery('hotel_id=' . $hotel_id);
@@ -22,7 +22,7 @@ class HotelInventoryRequest extends AbstractRequest
 
         parent::__construct('GET', $uri, [
             'Api_Key'     => $api_key,
-            'Api_Version' => SabeeappClient::API_VERSION,
+            'Api_Version' => Constants::API_VERSION,
             'Accept'      => 'application/json'
         ]);
     }
@@ -35,7 +35,7 @@ class HotelInventoryRequest extends AbstractRequest
 
         $hotel_id = $parameters[0];
 
-        if($hotel_id < 1) {
+        if ($hotel_id < 1) {
             throw new SabeeappRequestException('$hotel_id must be a positive integer.');
         }
     }
