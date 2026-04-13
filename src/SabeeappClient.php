@@ -95,6 +95,25 @@ class SabeeappClient
         return new SabeeappResponse($response);
     }
 
+    /**
+     * @param int $hotel_id Sabeeapp hotel id (can be found in the hotel inventory response)
+     * @param string|int|DateTimeInterface|null $start_date ISO8601 date string or timestamp or DateTimeInterface (if not provided, today is used)
+     * @param string|int|DateTimeInterface|null $end_date ISO8601 date string or timestamp or DateTimeInterface (if not provided, tomorrow is used)
+     * @param ExtendedListOptions $extendedListOption defines how the start_date and end_date are treated
+     * @param bool $withServices should the response include services
+     * @param bool $withGuestDetails should the response include guest details
+     * @param bool $withAllStatus should the response include reservations with all statuses (e.g. cancelled)
+     * @param int $page pagination page number (starting from 1, the response will contain the pagination information)
+     * @param int $limit pagination limit (minimum 1, maximum 20)
+     * @return SabeeappResponse
+     * @desc getBookingList
+     *
+     * Returns a list of bookings for the given hotel.
+     *
+     * @throws \Psr\Http\Client\ClientExceptionInterface in case of network error or custom client error
+     * @throws SabeeappRequestException parameters were incorrect
+     * @author samu <samuel.meszaros@sabeeapp.com> 2026-Apr-13
+     */
     // @formatter:off
     public function getBookingList(int $hotel_id,
         string|int|DateTimeInterface $start_date = null,
@@ -103,7 +122,7 @@ class SabeeappClient
         bool $withServices = false,
         bool $withGuestDetails = false,
         bool $withAllStatus = false,
-        int $page = null,
+        int $page = 1,
         int $limit = Constants::BOOKING_LIST_PAGE_LIMIT): SabeeappResponse
     // @formatter:on
     {
@@ -119,7 +138,7 @@ class SabeeappClient
             $withServices ? 1 : 0,
             $withGuestDetails ? 1 : 0,
             $withAllStatus ? 1 : 0,
-            $page ?? 1,
+            $page,
             $limit
         );
         // @formatter:on
